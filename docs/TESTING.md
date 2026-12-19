@@ -11,7 +11,7 @@
 - `src/game/engine.test.ts` (12): initial state, era/CE/capacity gating, income, stabilise fatigue, upgrades and max level, isolation/release, termination salvage/boost/strain relief, tree warnings/drain/fade, mode presets (including mode capacity), era advance, pause/speed, collapse countdown.
 - `src/game/save.test.ts` (5): version-4 round-trip (with mode), rejection of old version, rejection of corrupt/invalid/newer saves, clamping/default repair (missing mode becomes Normal), storage write/read/clear.
 - `src/game/modes.test.ts` (3): scripted 180-second runs in all five modes over three seeds; no collapse for an active player, and each harder mode gives less lifetime CE, a later Age of Empires and more anomalies. A Complex Epoch timeline (The Mirror Intelligence) sits at High load with room for one Minor timeline, and its steady net income beats a 3-timeline amplified setup by more than 12%.
-- `src/audio/music.test.ts` (2): generative music helpers.
+- `src/audio/music.test.ts` (2): generative music helpers (eight-chord D minor progression, chord-tone and harmony bell phrases).
 
 `npm run build` — passes. Production bundle: JS 275.1 kB (gzip 84.9 kB), CSS 105.3 kB (gzip 19.9 kB).
 
@@ -42,6 +42,7 @@ Checked in the local browser preview against the dev server:
 - After reload, the menu shows "Continue your saved Continuum" and PLAY restores the 2 timelines and CE.
 - Browser console showed no errors from the app; Vite/React development messages only.
 
+- Audio engine check in the browser: after unlock the AudioContext ran at 48 kHz, the first chord was scheduled within 2 s, a tension change and the anomaly, danger, create and UI sounds fired with no console errors. Listening for crackle or harshness was not checked by ear.
 - Mobile layout at 390 × 844 (browser viewport, not a real touch device): the timeline fills the width with the Controls and Inspector chips side by side at the top left, a 56 px top bar with CE and controls only, compact camera buttons and the collapsed event log. Controls and Inspector are 300 px overlay drawers that open one at a time; tapping the dimmed strip closes the drawer. Selecting a branch while Controls is open does not open the Inspector; with Controls closed it opens the Inspector. Only the newest toast shows, at the top of the timeline (374 px wide), and toasts are hidden while a crisis bar or a drawer shows.
 
 Not checked: long multi-hour sessions, every keyboard shortcut, low-quality rendering mode, true mobile/touch devices and widths below 390 px.

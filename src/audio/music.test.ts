@@ -12,9 +12,9 @@ function seeded(seed: number): () => number {
 }
 
 describe('ambient music material', () => {
-  it('uses a four-chord D minor progression with valid sub and pad notes', () => {
-    expect(MUSIC_CHORDS).toHaveLength(4);
-    expect(MUSIC_CHORDS.map((c) => c.name)).toEqual(['Dm9', 'Bbmaj9', 'Fmaj9', 'Cadd9']);
+  it('uses an eight-chord D minor progression with valid sub and pad notes', () => {
+    expect(MUSIC_CHORDS).toHaveLength(8);
+    expect(MUSIC_CHORDS.map((c) => c.name)).toEqual(['Dm9', 'Bbmaj9', 'Fmaj9', 'Cadd9', 'Dm11', 'Gm9', 'Bbmaj7', 'C69']);
     for (const chord of MUSIC_CHORDS) {
       expect(chord.tones.length).toBeGreaterThanOrEqual(5);
       expect(chord.tones.every((m) => D_AEOLIAN_PCS.has(((m % 12) + 12) % 12))).toBe(true);
