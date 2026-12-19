@@ -42,4 +42,6 @@ Checked in the local browser preview against the dev server:
 - After reload, the menu shows "Continue your saved Continuum" and PLAY restores the 2 timelines and CE.
 - Browser console showed no errors from the app; Vite/React development messages only.
 
-Not checked: long multi-hour sessions, every keyboard shortcut, low-quality rendering mode, true mobile/touch layouts and widths below 720 px.
+- Mobile layout at 390 × 844 (browser viewport, not a real touch device): the timeline fills the width with the Controls and Inspector chips side by side at the top left, a 56 px top bar with CE and controls only, compact camera buttons and the collapsed event log. Controls and Inspector are 300 px overlay drawers that open one at a time; tapping the dimmed strip closes the drawer. Selecting a branch while Controls is open does not open the Inspector; with Controls closed it opens the Inspector. Only the newest toast shows, at the top of the timeline (374 px wide), and toasts are hidden while a crisis bar or a drawer shows.
+
+Not checked: long multi-hour sessions, every keyboard shortcut, low-quality rendering mode, true mobile/touch devices and widths below 390 px.

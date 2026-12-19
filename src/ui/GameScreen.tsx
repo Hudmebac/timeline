@@ -21,9 +21,10 @@ type LocalModal =
 export function GameScreen() {
   const game = useGame();
   const state = game.state;
-  const [leftTab, setLeftTab] = useState<LeftTab>('create');
-  const [leftCollapsed, setLeftCollapsed] = useState(false);
   const narrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+  const [leftTab, setLeftTab] = useState<LeftTab>('create');
+  // On narrow screens both panels are overlay drawers: start closed and open one at a time.
+  const [leftCollapsed, setLeftCollapsed] = useState(narrow);
   const [rightCollapsed, setRightCollapsed] = useState(narrow);
   const [consoleCollapsed, setConsoleCollapsed] = useState(true);
   const [modal, setModal] = useState<LocalModal>(null);
@@ -31,19 +32,38 @@ export function GameScreen() {
 
   const collapsed = Boolean(state?.collapsed);
 
-  // On narrow screens the Inspector opens as an overlay drawer: start closed, open on selection.
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(max-width: 760px)');
-    const sync = () => setRightCollapsed(mq.matches);
+    const sync = () => {
+      setLeftCollapsed(mq.matches);
+      setRightCollapsed(mq.matches);
+    };
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, [state]);
+  }, []);
 
+  const leftCollapsedRef = useRef(leftCollapsed);
+  leftCollapsedRef.current = leftCollapsed;
+  const lastSelection = useRef(game.selection);
   useEffect(() => {
-    if (game.selection && narrow()) setRightCollapsed(false);
+    const changed = game.selection !== lastSelection.current;
+    lastSelection.current = game.selection;
+    if (!changed || !game.selection) return;
+    // On narrow screens the Inspector opens on selection only when the Controls drawer is closed.
+    if (narrow() && leftCollapsedRef.current) setRightCollapsed(false);
   }, [game.selection]);
+
+  const showLeftPanel = () => {
+    if (narrow()) setRightCollapsed(true);
+    setLeftCollapsed(false);
+  };
+
+  const showRightPanel = () => {
+    if (narrow()) setLeftCollapsed(true);
+    setRightCollapsed(false);
+  };
 
   const openPause = () => {
     const s = game.state;
@@ -101,7 +121,7 @@ export function GameScreen() {
     .sort((a, b) => b.anomalySeverity - a.anomalySeverity || a.stability - b.stability || a.id.localeCompare(b.id))[0];
 
   return (
-    <div className="game-screen">
+    <div className={`game-screen ${narrow() && (!leftCollapsed || !rightCollapsed) ? 'mobile-drawer-open' : ''}`}>
       <TopBar onOpenMenu={openPause} onOpenSettings={() => setModal({ type: 'settings' })} />
 
       {(collapseActive || lowStability) && (
@@ -124,7 +144,14 @@ export function GameScreen() {
             </span>
           </div>
           {weakest && (
-            <button className="crisis-btn" onClick={() => game.focusWeakestBranch()} title="Select the weakest timeline">
+            <button
+              className="crisis-btn"
+              onClick={() => {
+                if (narrow()) showRightPanel();
+                game.focusWeakestBranch();
+              }}
+              title="Select the weakest timeline"
+            >
               <span>FIX: {weakest.name.length > 28 ? `${weakest.name.slice(0, 27)}…` : weakest.name}</span>
               <Icon name="arrowRight" size={13} />
             </button>
@@ -140,17 +167,28 @@ export function GameScreen() {
         <TimelineView
           leftCollapsed={leftCollapsed}
           rightCollapsed={rightCollapsed}
-          onShowLeft={() => setLeftCollapsed(false)}
-          onShowRight={() => setRightCollapsed(false)}
+          onShowLeft={showLeftPanel}
+          onShowRight={showRightPanel}
           onOpenPause={openPause}
         />
+
+        {narrow() && (!leftCollapsed || !rightCollapsed) && (
+          <button
+            className="drawer-backdrop"
+            aria-label="Close panel"
+            onClick={() => {
+              setLeftCollapsed(true);
+              setRightCollapsed(true);
+            }}
+          />
+        )}
 
         {!rightCollapsed && (
           <Inspector
             onCollapse={() => setRightCollapsed(true)}
             onRequestTerminate={(branchId) => setModal({ type: 'terminate', branchId })}
             onOpenOverview={() => {
-              setLeftCollapsed(false);
+              showLeftPanel();
               setLeftTab('overview');
             }}
           />

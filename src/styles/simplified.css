@@ -135,12 +135,40 @@
   .toast-stack.crisis-open { top: 150px; }
 }
 @media (max-width: 760px) {
+  /* Top bar: keep CE and controls only. */
+  .topbar { height: 56px; gap: 6px; padding: 0 8px; }
+  .metric-tree, .metric-load, .metric-stability, .metric-branches { display: none; }
+  .metric { padding: 2px 8px; }
+  .speed-btn { width: 26px; height: 30px; }
+  .topbar-icon-group { gap: 2px; }
+  .topbar-btn { width: 30px; height: 30px; }
+  .paused-ribbon { display: none; }
+
   .crisis-bar { flex-wrap: wrap; padding: 8px 10px; row-gap: 6px; }
   .crisis-main { flex-basis: calc(100% - 28px); }
   .crisis-btn { max-width: calc(100% - 28px); margin-left: 28px; }
-  .toast-stack.crisis-open { top: 184px; }
-  /* Inspector becomes a drawer over the timeline instead of disappearing. */
+
+  /* One short notification at the top. Hidden while the crisis bar or a drawer shows. */
+  .toast-stack { top: 62px; left: 8px; right: 8px; max-width: none; align-items: stretch; z-index: 35; }
+  .toast-stack .toast:not(:last-child) { display: none; }
+  .toast-stack.crisis-open { display: none; }
+  .game-screen.mobile-drawer-open ~ .toast-stack { display: none; }
+  .toast { min-width: 0; width: 100%; max-width: none; padding: 7px 9px; font-size: 12px; }
+
+  /* Controls and Inspector become drawers over the timeline instead of squeezing it. */
+  .left-panel { position: absolute; top: 0; left: 0; bottom: 0; width: min(300px, 88vw); z-index: 40; border-right: 1px solid var(--line); box-shadow: 14px 0 36px rgba(0, 0, 0, 0.6); }
   .right-panel { display: flex; position: absolute; top: 0; right: 0; bottom: 0; width: min(300px, 88vw); z-index: 40; box-shadow: -14px 0 36px rgba(0, 0, 0, 0.6); }
+  .drawer-backdrop { display: block; position: absolute; inset: 0; z-index: 39; padding: 0; border: none; background: rgba(2, 5, 13, 0.4); cursor: pointer; }
+
+  /* Timeline overlays: compact chips and camera buttons. */
+  .viewport-left-controls { top: 8px; left: 8px; flex-direction: row; }
+  .game-screen.mobile-drawer-open .viewport-left-controls { display: none; }
+  .camera-controls { left: 8px; bottom: 8px; gap: 2px; }
+  .cam-btn { height: 30px; min-width: 30px; }
+  .cam-btn.wide:not(.anomaly-jump-btn) { padding: 0 8px; }
+  .cam-btn.wide:not(.anomaly-jump-btn) span { display: none; }
+  .fps-indicator { top: 8px; right: 8px; }
+  .paused-overlay-chip { right: 8px; bottom: 56px; }
 }
 @media (max-width: 1120px) {
   .plan-strip { grid-template-columns: 1fr; }
