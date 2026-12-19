@@ -65,9 +65,9 @@ Controls: `Space` pause/resume, `1`–`4` speed, `A` next anomaly, `R` return ca
 - **Stabilisation fatigue** — always available, cost rises and restore falls on quick repeats.
 - **Termination** — salvage, related-timeline resonance boost and strain relief.
 - **Eras** — Age of Fragments, Age of Empires, Age of Horizons.
-- **Audio** — generative Web Audio ambient score with a tension layer driven by stability and load, plus procedural effects and interface clicks.
+- **Audio** — generative Web Audio ambient score with a tension layer driven by stability and load, plus procedural effects and interface clicks. A Music style setting offers Full (pads, bells, pulse and ambience) or Soft (slow pads only).
 - **Saves** — schema version 4 with validation and clamping. Older saves are rejected with a readable message and a new run starts.
-- **Settings** — master mute, music/effects/interface volume, quality, reduce motion, show FPS.
+- **Settings** — master mute, music style (Full / Soft), music/effects/interface volume, quality, reduce motion, show FPS.
 
 Detailed rules are in the docs below.
 

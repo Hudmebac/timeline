@@ -1,5 +1,8 @@
+export type MusicStyle = 'full' | 'soft';
+
 export interface GameSettings {
   music: number;
+  musicStyle: MusicStyle;
   sfx: number;
   ui: number;
   muted: boolean;
@@ -12,6 +15,7 @@ export const SETTINGS_STORAGE_KEY = 'helios.timelines.settings';
 
 export const DEFAULT_SETTINGS: GameSettings = {
   music: 0.55,
+  musicStyle: 'full',
   sfx: 0.65,
   ui: 0.5,
   muted: false,
@@ -33,6 +37,7 @@ export function loadSettings(): GameSettings {
     if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_SETTINGS };
     return {
       music: clampVolume(parsed.music, DEFAULT_SETTINGS.music),
+      musicStyle: parsed.musicStyle === 'soft' || parsed.musicStyle === 'full' ? parsed.musicStyle : DEFAULT_SETTINGS.musicStyle,
       sfx: clampVolume(parsed.sfx, DEFAULT_SETTINGS.sfx),
       ui: clampVolume(parsed.ui, DEFAULT_SETTINGS.ui),
       muted: typeof parsed.muted === 'boolean' ? parsed.muted : DEFAULT_SETTINGS.muted,

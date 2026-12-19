@@ -39,6 +39,7 @@ export class AudioEngine {
   private musicBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
   private uiBus: GainNode | null = null;
+  private melodyBus: GainNode | null = null;
   private delayInput: GainNode | null = null;
   private tensionGain: GainNode | null = null;
   private tensionFilter: BiquadFilterNode | null = null;
@@ -79,6 +80,15 @@ export class AudioEngine {
     this.musicBus.gain.setTargetAtTime(settings.music * 0.62, now, 0.1);
     this.sfxBus.gain.setTargetAtTime(settings.sfx * 0.65, now, 0.06);
     this.uiBus.gain.setTargetAtTime(settings.ui * 0.5, now, 0.06);
+    this.applyTexture(now);
+  }
+
+  /** Soft style mutes everything except the slow pads: bells, pulse, noise bed and tension drone fade out. */
+  private applyTexture(now: number): void {
+    const soft = this.settings.musicStyle === 'soft';
+    if (this.melodyBus) this.melodyBus.gain.setTargetAtTime(soft ? 0 : 1, now, 0.15);
+    if (this.noiseGain) this.noiseGain.gain.setTargetAtTime(soft ? 0 : 0.018 + this.tension * 0.03, now, soft ? 0.4 : 1.8);
+    if (this.tensionGain) this.tensionGain.gain.setTargetAtTime(soft ? 0 : this.tension * 0.18, now, soft ? 0.4 : 2.0);
   }
 
   /** Call only from a user gesture (click / key press / pointer down). */
@@ -161,6 +171,12 @@ export class AudioEngine {
     this.sfxBus = sfx;
     this.uiBus = ui;
 
+    // Gate for bells, their echo and the game pulse. Fades to zero in Soft style.
+    const melodyBus = ctx.createGain();
+    melodyBus.gain.value = this.settings.musicStyle === 'soft' ? 0 : 1;
+    melodyBus.connect(music);
+    this.melodyBus = melodyBus;
+
     // Warm timbres built from a few harmonics, so each note needs one oscillator.
     try {
       this.padWave = ctx.createPeriodicWave(
@@ -194,7 +210,7 @@ export class AudioEngine {
       delayFilter.connect(feedback);
       feedback.connect(delay);
       delayFilter.connect(delayWet);
-      delayWet.connect(music);
+      delayWet.connect(melodyBus);
       this.delayInput = delayInput;
     } catch {
       this.delayInput = null;
@@ -229,7 +245,7 @@ export class AudioEngine {
       nFilter.frequency.value = 520;
       nFilter.Q.value = 0.4;
       const nGain = ctx.createGain();
-      nGain.gain.value = 0.018 + this.tension * 0.03;
+      nGain.gain.value = this.settings.musicStyle === 'soft' ? 0 : 0.018 + this.tension * 0.03;
       src.connect(nFilter);
       nFilter.connect(nGain);
       nGain.connect(music);
@@ -243,7 +259,7 @@ export class AudioEngine {
     // instability. It is consonant with every chord, so high tension adds
     // weight instead of roughness.
     const tensionGain = ctx.createGain();
-    tensionGain.gain.value = this.tension * 0.18;
+    tensionGain.gain.value = this.settings.musicStyle === 'soft' ? 0 : this.tension * 0.18;
     tensionGain.connect(music);
     this.tensionGain = tensionGain;
     const t1 = ctx.createOscillator();
@@ -295,10 +311,12 @@ export class AudioEngine {
       this.scheduleChord(this.nextChordAt);
       this.nextChordAt += this.moodMenu ? 10.5 : 9.0;
     }
-    while (this.nextBellAt < horizon) {
-      this.scheduleBellPhrase(this.nextBellAt);
-      const slow = this.moodMenu ? 1.3 : 1 + this.tension * 0.45;
-      this.nextBellAt += (2.2 + Math.random() * 2.6) * slow;
+    if (this.settings.musicStyle !== 'soft') {
+      while (this.nextBellAt < horizon) {
+        this.scheduleBellPhrase(this.nextBellAt);
+        const slow = this.moodMenu ? 1.3 : 1 + this.tension * 0.45;
+        this.nextBellAt += (2.2 + Math.random() * 2.6) * slow;
+      }
     }
   }
 
@@ -382,7 +400,7 @@ export class AudioEngine {
 
   private playBell(midi: number, when: number, velocity: number): void {
     const ctx = this.ctx;
-    if (!ctx || !this.musicBus || !ctx.createStereoPanner) return;
+    if (!ctx || !this.musicBus || !this.melodyBus || !ctx.createStereoPanner) return;
     const freq = midiToFreq(Math.max(60, Math.min(96, midi)));
     const duration = this.moodMenu ? 3.8 : 3.2;
     const peak = 0.05 * velocity;
@@ -393,7 +411,7 @@ export class AudioEngine {
     const pan = ctx.createStereoPanner();
     pan.pan.value = Math.random() * 0.9 - 0.45;
     out.connect(pan);
-    pan.connect(this.musicBus);
+    pan.connect(this.melodyBus);
     if (this.delayInput) pan.connect(this.delayInput);
 
     const fundamental = ctx.createOscillator();
@@ -419,8 +437,8 @@ export class AudioEngine {
   private startPulse(): void {
     if (this.pulseTimer !== null) return;
     this.pulseTimer = window.setInterval(() => {
-      if (!this.isRunning || !this.musicBus || !this.ctx) return;
-      if (this.moodMenu) return;
+      if (!this.isRunning || !this.melodyBus || !this.ctx) return;
+      if (this.moodMenu || this.settings.musicStyle === 'soft') return;
       // A soft sonar ping in D minor that becomes a touch more present with tension.
       const notes = [293.66, 349.23, 392.0, 440.0, 392.0, 349.23];
       const note = notes[this.pulseIndex % notes.length];
@@ -434,7 +452,7 @@ export class AudioEngine {
       g.gain.exponentialRampToValueAtTime(0.012 + this.tension * 0.015, t + 0.12);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
       osc.connect(g);
-      g.connect(this.musicBus);
+      g.connect(this.melodyBus);
       osc.start(t);
       osc.stop(t + 2.2);
     }, 2600);
@@ -454,9 +472,8 @@ export class AudioEngine {
     const now = this.ctx.currentTime;
     const t = this.tension;
     if (this.activePadFilter) this.activePadFilter.frequency.setTargetAtTime(this.padBrightness(), now, 2.0);
-    if (this.tensionGain) this.tensionGain.gain.setTargetAtTime(t * 0.18, now, 2.0);
     if (this.tensionFilter) this.tensionFilter.frequency.setTargetAtTime(480 + t * 320, now, 2.0);
-    if (this.noiseGain) this.noiseGain.gain.setTargetAtTime(0.018 + t * 0.03, now, 1.8);
+    this.applyTexture(now);
   }
 
   // ── Interface sounds ────────────────────────────────────────────────────────

@@ -83,7 +83,24 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </div>
             <Toggle checked={s.muted} onChange={(v) => update({ muted: v })} label="Master mute" />
           </div>
-          <Slider label="Music & ambience" hint="Chords, pads, bells, reverb and tension layer." value={s.music} disabled={s.muted} onChange={(v) => update({ music: v })} />
+          <div className="setting-row">
+            <div>
+              <div className="setting-name">Music style</div>
+              <div className="setting-desc">Full plays pads, bells, pulse and ambience. Soft plays only the slow pads.</div>
+            </div>
+            <div className="simple-seg">
+              {(['full', 'soft'] as const).map((m) => (
+                <button
+                  key={m}
+                  className={`simple-seg-btn ${s.musicStyle === m ? 'active' : ''}`}
+                  onClick={() => update({ musicStyle: m })}
+                >
+                  {m === 'full' ? 'FULL' : 'SOFT'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Slider label="Music & ambience" hint="Chords, pads, bells and tension layer. Soft plays pads only." value={s.music} disabled={s.muted} onChange={(v) => update({ music: v })} />
           <Slider label="Effects" hint="Creation, stabilisation, anomalies, termination." value={s.sfx} disabled={s.muted} onChange={(v) => update({ sfx: v })} />
           <Slider label="Interface" hint="Clicks, tabs and terminal feedback." value={s.ui} disabled={s.muted} onChange={(v) => update({ ui: v })} />
         </div>

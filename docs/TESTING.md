@@ -38,11 +38,11 @@ Checked in the local browser preview against the dev server:
 - Creating a timeline updates CE, load, timeline count, Inspector and log. Locked era outcomes are disabled with a readable reason.
 - Stabilise, Amplify, Reinforce, Isolate, Release and Terminate (through the confirm dialog, including related-timeline preview) all work and log.
 - Overview shows tree vigor, growth strain, multipliers and timeline rows.
-- Settings modal opens with three volume sliders; pause menu pauses/resumes and shows all actions; Save shows "Simulation saved."
+- Settings modal opens with the Music style choices (Full / Soft) and three volume sliders; the style choice survives a reload; pause menu pauses/resumes and shows all actions; Save shows "Simulation saved."
 - After reload, the menu shows "Continue your saved Continuum" and PLAY restores the 2 timelines and CE.
 - Browser console showed no errors from the app; Vite/React development messages only.
 
-- Audio engine check in the browser: after unlock the AudioContext ran at 48 kHz, the first chord was scheduled within 2 s, and a tension change plus the anomaly, danger, create and UI sounds played with no console errors. The graph uses one oscillator per pad tone, no convolution reverb or compressor, and requests the larger "playback" buffer. Listening for crackle on a real phone was not checked.
+- Audio engine check in the browser: after unlock the AudioContext ran at 48 kHz, the first chord was scheduled within 2 s, and a tension change plus the anomaly, danger, create and UI sounds played with no console errors. Switching to Soft fades the melody bus, noise bed and tension drone to zero and stops bell and pulse scheduling; switching back to Full restores them. The graph uses one oscillator per pad tone, no convolution reverb or compressor, and requests the larger "playback" buffer. Listening for crackle on a real phone was not checked.
 - Mobile layout at 390 × 844 (browser viewport, not a real touch device): the timeline fills the width with the Controls and Inspector chips side by side at the top left, a 56 px top bar with CE and controls only, compact camera buttons and the collapsed event log. Controls and Inspector are 300 px overlay drawers that open one at a time; tapping the dimmed strip closes the drawer. Selecting a branch while Controls is open does not open the Inspector; with Controls closed it opens the Inspector. Only the newest toast shows, at the top of the timeline (374 px wide), and toasts are hidden while a crisis bar or a drawer shows.
 
 Not checked: long multi-hour sessions, every keyboard shortcut, low-quality rendering mode, true mobile/touch devices and widths below 390 px.
